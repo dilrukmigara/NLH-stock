@@ -22,3 +22,9 @@ After each trip tap Backup > Download backup and save the JSON in iCloud Drive.
 Browser data removal, uninstalling or low storage could cause data loss.
 Backup > Restore a backup > choose the JSON file to add missing records.
 Existing IDs stay untouched. Drafts are not included. Keep backup files private.
+
+HTML backup
+Open Backup > Download HTML to save a standalone, offline photo catalogue.
+All saved items are included, even when search filters the list.
+Open Backup > Restore HTML or JSON and select the original downloaded file.
+Restore adds missing IDs only. Store backups privately outside this repository.

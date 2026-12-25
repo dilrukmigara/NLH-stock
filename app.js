@@ -74,26 +74,80 @@ $('form').onsubmit=async e=>{
  try{await tx(s=>{s.put(r);s.delete('draft')});editor.close();$('q').value='';$('order').selectedIndex=0;await refresh();window.scrollTo(0,0);toast('Saved on this device')}
  catch{msg.textContent='Save failed. Check free space and retry.'}finally{lock(false)}
 }
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
+}
+function htmlBackup(items){
+ const when=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})
+ const pieces=[`<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<title>NLH Stock · Supplier notebook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#061e41;font:16px/1.5 system-ui,sans-serif}
+header{background:#061e41;color:white;border-bottom:5px solid #ff771d;padding:24px 5%}
+h1,h2,p{margin:0}h1 span{color:#ff832f}h2{font-size:21px}main{padding:20px 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:16px}
+article{break-inside:avoid;background:white;border-radius:18px;overflow:hidden;border:1px solid #dce3ec;overflow-wrap:anywhere}
+img{width:100%;height:260px;object-fit:contain}section{padding:16px;display:grid;gap:5px}
+strong{font-size:22px;color:#a74300}small{color:#526581}a{color:#064d9b}p{white-space:pre-wrap}
+@media print{header{background:white;color:#061e41}main{grid-template-columns:1fr 1fr;padding:12px}img{height:170px}}
+</style></head><body><header><h1>NLH <span>Stock</span></h1>
+${items.length} items · ${new Set(items.map(r=>r.shop.toLowerCase())).size} shops · ${when(Date.now())}</header>
+<main data-nlh-count="${items.length}">`]
+ for(const {photo,...r} of items){
+  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo))throw Error('Invalid photo')
+  pieces.push('<article data-record="'+encodeURIComponent(JSON.stringify(r))+'"><img src="',photo,`" alt="Item photo">
+<section><h2>${escapeHTML(r.name)}</h2><strong>${price(r.price)} / unit</strong>
+<div>${escapeHTML(r.shop)}</div><a href="tel:${r.phone.replace(/[^+0-9]/g,'')}">${escapeHTML(r.phone)}</a>
+<p>${escapeHTML(r.note)}</p><small>Added ${when(r.created)} · Updated ${when(r.updated)}</small></section></article>`)
+ }
+ pieces.push('</main></body></html>')
+ return new Blob(pieces,{type:'text/html;charset=utf-8'})
+}
+function readBackup(text){
+ if(!text.trimStart().startsWith('<'))return JSON.parse(text)
+ // Read only the app's data fields. Never render or run imported HTML.
+ const count=text.match(/<main data-nlh-count="(\d+)">/)
+ if(!count||!text.trimEnd().endsWith('</main></body></html>'))throw Error()
+ const items=[]
+ for(const [,record,photo] of text.matchAll(/<article data-record="([^"]+)"><img src="(data:image\/jpeg;base64,[A-Za-z0-9+/]+=*)"/g)){
+  items.push({...JSON.parse(decodeURIComponent(record)),photo})
+ }
+ if(items.length!==Number(count[1]))throw Error()
+ return {nlh:1,items}
+}
 $('backup').onclick=()=>{
  display('Backup & restore')
- let dl=node('a','Download backup · '+rows.length+' items','cta'),file=node('input'),m=node('p')
- file.type='file';file.accept='.json,application/json'
- let url=URL.createObjectURL(new Blob(['{"nlh":1,"items":[',...rows.map((r,i)=>(i?',':'')+JSON.stringify(r)),']}'],{type:'application/json'}))
- dl.href=url;dl.download='NLH-stock-'+Date.now()+'.json';panel.onclose=()=>{setTimeout(()=>URL.revokeObjectURL(url),30000);panel.onclose=null}
- info.append(node('p','Save a copy in Files or iCloud Drive. Includes photos and phone numbers. Keep it private. Unfinished drafts are excluded.'),dl,node('strong','Restore a backup'),node('p','Adds missing items. Existing IDs stay unchanged.'),file,m)
+ const file=node('input'),m=node('p'),urls=[]
+ file.type='file';file.accept='.json,.html,.htm,application/json,text/html'
+ function download(ext,cls){
+  const a=node('a','Download '+ext.toUpperCase()+' · '+rows.length+' items',cls)
+  a.href='#'
+  a.onclick=e=>{
+   try{
+    const blob=ext==='html'?htmlBackup(rows):new Blob(['{"nlh":1,"items":[',...rows.map((r,i)=>(i?',':'')+JSON.stringify(r)),']}'],{type:'application/json'})
+    const url=URL.createObjectURL(blob);urls.push(url);a.href=url
+    a.download='NLH-Stock-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext
+   }catch{e.preventDefault();m.textContent='Cannot export. Try JSON or check available memory.'}
+  }
+  return a
+ }
+ const dl=download('html','cta'),json=download('json','')
+ panel.onclose=()=>{setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),60000);panel.onclose=null}
+ info.append(node('p','Save a copy in Files or iCloud Drive. Includes photos and phone numbers. Keep it private. Unfinished drafts are excluded.'),dl,node('p','HTML opens offline with every photo and detail.','muted'),json,node('strong','Restore HTML or JSON'),node('p','Adds missing items. Existing IDs stay unchanged.'),file,m)
  file.onchange=async()=>{if(!file.files.length)return;try{
- let data=JSON.parse(await file.files[0].text())
+ let data=readBackup(await file.files[0].text())
  if(data.nlh!==1||!Array.isArray(data.items)||!data.items.every(r=>typeof r.id==='string'&&r.id!=='draft'&&Number.isFinite(r.updated)&&Number.isFinite(r.created)&&Number.isFinite(r.price)&&r.price>0&&['name','shop','phone','note','photo'].every(k=>typeof r[k]==='string')&&r.photo.startsWith('data:image/jpeg;base64,')))throw Error()
  let ids=new Set(rows.map(x=>x.id)),add=data.items.filter(r=>!ids.has(r.id))
- await tx(s=>{for(let r of add)s.add(r)});await refresh();m.textContent='Restored '+add.length+' items.';dl.hidden=true
+ await tx(s=>{for(let r of add)s.add(r)});await refresh();m.textContent='Restored '+add.length+' items.';dl.hidden=json.hidden=true
  }catch{m.textContent='Restore failed. Check your backup and free space.'}}
 }
 function fail(){$('warning').hidden=false;$('warning').textContent='Storage unavailable. Use Safari in a normal tab over HTTPS.';$('status').textContent='Unavailable'}
 async function init(){
  try{
- if(!crypto.randomUUID)throw Error()
+ $('backup').disabled=true; if(!crypto.randomUUID)throw Error()
  db=await new Promise((ok,no)=>{let r=indexedDB.open('nlh-stock-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('stock',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no})
- await refresh();$('newItem').disabled=false;$('status').textContent='On device'
+ await refresh();$('backup').disabled=false;$('newItem').disabled=false;$('status').textContent='On device'
  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('status').textContent='Offline ready'}).catch(()=>{})}
  }catch{fail()}
 }
