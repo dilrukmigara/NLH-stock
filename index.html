@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#061e41"><meta name=apple-mobile-web-app-capable content=yes><title>NLH Stock</title><link rel=apple-touch-icon href=icon.png><link rel=manifest href=app.webmanifest><link rel=stylesheet href=style.css>
+<body>
+<header><div class="wrap bar"><div class=logo><img src=icon.png alt=NLH></div><strong>Stock</strong><button id=backup>Backup</button></div></header>
+<main class=wrap>
+<div class=summary><div class=bar><small>SUPPLIER NOTEBOOK</small><span id=status>Opening…</span></div><h1>My stock</h1><div class=stats><div><b id=count>0</b>Items</div><div><b id=shops>0</b>Shops</div><div><b id=today>0</b>Added today</div></div></div>
+<p id=warning role=alert hidden></p><button id=draft hidden>Continue unfinished item</button>
+<div class=bar><input id=q type=search placeholder="Search items, shops or notes" aria-label=Search><select id=order aria-label="Sort items"><option>Latest</option><option>Lowest price</option><option>Highest price</option><option>Shop name</option></select></div>
+<div id=list></div><p class=muted>Saved on this device only. Back up before clearing browser data or changing phones.</p>
+</main>
+<div class=dock><button class=cta id=newItem disabled><span>＋</span> New Item</button></div>
+<dialog id=editor><form id=form>
+<div class="bar head"><h2 id=heading>New Item</h2><button type=button id=close aria-label=Close>✕</button></div>
+<div class=body>
+<div id=photoBox><img id=preview alt="Item preview" hidden><div id=prompt><svg width=44 height=44 viewBox="0 0 24 24" fill=none stroke="currentColor" stroke-width="1.6"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11H2V8q0-2 1-2Z"/><circle cx=12 cy=12 r=4 /></svg><br>Item photo</div></div>
+<div class=pair><label class=action>Take photo<input type=file id=camera accept="image/*" capture=environment hidden></label><label class=action>Photo library<input type=file id=gallery accept="image/*" hidden></label></div>
+<label>Item name<input id=nameF required maxlength=150 placeholder="e.g. Motion sensor light"></label>
+<label>Unit price (Rs.)<input id=priceF inputmode=decimal required placeholder="0.00"></label>
+<div class=bar><label for=shopF>Shop name</label><button type=button id=reuse hidden>Use last shop</button></div>
+<input id=shopF required maxlength=150 placeholder="Shop or stall" list=known><datalist id=known></datalist>
+<label>Shop phone<input id=phoneF type=tel maxlength=30 required placeholder="07X XXX XXXX"></label>
+<label>Note <span class=muted>optional</span><textarea id=noteF rows=3 maxlength=3000 placeholder="Model, colour, bulk price, floor or stall number…"></textarea></label>
+<p id=msg role=alert></p><button id=discard type=button>Discard draft</button></div>
+<div class=foot><button class=cta id=save>Save item</button></div>
+</form></dialog>
+<dialog id=panel><div class="bar head"><h2 id=title></h2><button id=exit aria-label=Close>✕</button></div><div class=body id=info></div></dialog>
+<div id=toast hidden role=status></div>
+<script src=app.js></script></body></html>
