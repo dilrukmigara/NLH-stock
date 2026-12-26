@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#061e41"><meta name=apple-mobile-web-app-capable content=yes><title>NLH Stock</title><link rel=apple-touch-icon href=icon.png><link rel=manifest href=app.webmanifest><link rel=stylesheet href=style.css>
+<body class=people>
+<header><div class="wrap bar"><div class=logo><img src=icon.png alt=NLH></div><strong>Workers</strong><button id=backup>Backup</button></div></header>
+<main class=wrap>
+<nav class=switch><a href="./">Stock</a><a href="workers.html" aria-current="page">Workers</a></nav>
+<div class=summary><div class=bar><small>NLH WORKLINK</small><span id=status>Opening…</span></div><h1>My workers</h1><div class=stats><div><b id=count>0</b>Workers</div><div><b id=trades>0</b>Services</div><div><b id=target>0</b>With 2+ people</div></div></div>
+<p id=warning role=alert hidden></p><button id=draft hidden>Continue unfinished worker</button>
+<input id=q type=search placeholder="Search name, area, service or phone" aria-label=Search><select id=order aria-label="Filter by service"></select>
+<div id=list></div><p class=muted>Private notebook on this device. Nothing is automatically published. Use Backup to keep a copy.</p>
+<a href="https://nlh-worklink.fabulousduck4.chatgpt.site/" target="_blank" rel="noopener">Open NLH WorkLink</a></main>
+<div class=dock><button class=cta id=newItem disabled><span>＋</span> New Worker</button></div>
+<dialog id=editor><form id=form>
+<div class="bar head"><h2 id=heading>New Worker</h2><button type=button id=close aria-label=Close>✕</button></div>
+<div class=body>
+
+<label>නම · Name<input required id=nameF maxlength=100></label>
+<fieldset><legend>සේවා ප්‍රදේශ · Areas</legend><div id=areas class=checks></div></fieldset>
+<fieldset><legend>වැඩ වර්ග · Services</legend><div id=jobs class=checks></div></fieldset>
+<label>Phone (optional)<input type=tel id=phoneF placeholder="07X XXX XXXX" maxlength=25></label>
+<label><input id=consent type=checkbox> අංකය පළ කිරීමට අවසර ලැබුණා</label>
+<details id=extra><summary>Photo & additional details · Optional</summary><div id=photoBox><img id=preview alt="Item preview" hidden><div id=prompt><svg width=44 height=44 viewBox="0 0 24 24" fill=none stroke="currentColor" stroke-width="1.6"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11H2V8q0-2 1-2Z"/><circle cx=12 cy=12 r=4 /></svg><br>Worker photo</div></div>
+<div class=pair><label class=action>Take photo<input type=file id=camera accept="image/*" capture=environment hidden></label><label class=action>Photo library<input type=file id=gallery accept="image/*" hidden></label></div>
+
+<button id=removePhoto type=button>Remove photo</button>
+<label>Experience / rates<input id=ratesF maxlength=250></label>
+<label>Notes / availability<textarea id=noteF rows=3 maxlength=2500></textarea></label>
+<label><input id=listed type=checkbox> Already added to WorkLink</label></details>
+<p id=msg role=alert></p><button id=discard type=button>Discard draft</button></div>
+<div class=foot><button class=cta id=save>Save worker</button></div>
+</form></dialog>
+<dialog id=panel><div class="bar head"><h2 id=title></h2><button id=exit aria-label=Close>✕</button></div><div class=body id=info></div></dialog>
+<div id=toast hidden role=status></div>
+<script src=workers.js></script></body></html>

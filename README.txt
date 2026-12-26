@@ -28,3 +28,12 @@ Open Backup > Download HTML to save a standalone, offline photo catalogue.
 All saved items are included, even when search filters the list.
 Open Backup > Restore HTML or JSON and select the original downloaded file.
 Restore adds missing IDs only. Store backups privately outside this repository.
+
+Workers
+Switch between Stock and Workers from the top of the app. Both work on one domain.
+In Workers use New Worker, select areas and services, and save. Photo and phone
+are optional. Tick publication consent only if permission was given.
+Workers are local, not automatically published. Open NLH WorkLink to add them
+as admin, then mark the local entry as already added. Service totals count
+all saved local contacts. Back up Stock and Workers separately in their own tabs.
+Keep your original hostname and browser. Reopen while online to refresh the cache.
