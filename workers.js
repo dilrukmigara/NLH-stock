@@ -28,14 +28,14 @@ const jobs=[
 ['වායු සමීකරණ','AC services',4,'air conditioner'],
 ['බඩු ප්‍රවාහනය','Moving & transport',5,'lorry delivery'],
 ['ආහාර පිසීම','Cooking',2,'catering cook'],
-['ඇඳුම් මැසීම','Tailoring',5,'sewing'],
+, // retired service ID retained for saved records
 ['ඉලෙක්ට්‍රොනික වැඩ','Electronics',4,'phone mobile repair'],
 ['ගොවිතැන් වැඩ','Farm work',3,'farm paddy'],
-['ගේට්ටු හා වැටවල්','Gates & fencing',1,'gate fence'],
+, // retired service ID retained for saved records
 ['වතුර මෝටර්','Water pumps',4,'motor pump well'],
 ['සූර්ය බලශක්ති','Solar power',1,'solar panel'],
 ['කැමරා සවි කිරීම','CCTV installation',4,'camera'],
-['ත්‍රීරෝද රථ','Tuk-tuk hire',5,'three wheel taxi'],
+, // retired service ID retained for saved records
 ['වෙනත් වැඩ','Other services',5,'handyman odd jobs']]
 
 const names=jobs.map(j=>j[0]+' · '+j[1])
@@ -43,13 +43,13 @@ for(const [key,arr] of [['areas',towns],['jobs',names]])arr.forEach((title,i)=>{
  let l=node('label'),c=node('input');c.type='checkbox';c.value=i;c.onchange=auto;l.append(c,' '+title);$(key).append(l)
 })
 function selected(k){return Array.from($(k).querySelectorAll('input:checked'),c=>+c.value)}
-function lines(r){return [r.jobs.map(i=>names[i]).join(', '),r.areas.map(i=>towns[i]).join(', '),r.phone||'No phone',r.consent?'Phone publication allowed':'Phone private',r.rates,r.note,r.listed?'Added to WorkLink':'Not yet added']}
+function lines(r){return [r.jobs.map(i=>names[i]).filter(Boolean).join(', ')||'Select a new service',r.areas.map(i=>towns[i]).join(', '),r.phone||'No phone',r.consent?'Phone publication allowed':'Phone private',r.rates,r.note,r.listed?'Added to WorkLink':'Not yet added']}
 function render(){
  let counts=names.map((n,i)=>rows.filter(r=>r.jobs.includes(i)).length)
- $('count').textContent=rows.length;$('trades').textContent=counts.filter(Boolean).length+'/27';$('target').textContent=counts.filter(n=>n>=2).length+'/27'
+ $('count').textContent=rows.length;$('trades').textContent=counts.filter(Boolean).length+'/24';$('target').textContent=counts.filter(n=>n>=2).length+'/24'
  let value=$('order').value||'all'
- $('order').replaceChildren(new Option('All services · '+rows.length,'all'),...names.map((n,i)=>new Option(counts[i]+' · '+n,i)));$('order').value=value
- let result=rows.filter(r=>(value==='all'||r.jobs.includes(+value))&&$('q').value.toLowerCase().trim().split(/\s+/).every(k=>[r.name,...lines(r),...r.jobs.map(i=>jobs[i][3])].join(' ').toLowerCase().includes(k)))
+ $('order').replaceChildren(new Option('All services · '+rows.length,'all'),...names.map((n,i)=>new Option(counts[i]+' · '+n,i)).filter(Boolean));$('order').value=value
+ let result=rows.filter(r=>(value==='all'||r.jobs.includes(+value))&&$('q').value.toLowerCase().trim().split(/\s+/).every(k=>[r.name,...lines(r),...r.jobs.map(i=>jobs[i]?.[3])].join(' ').toLowerCase().includes(k)))
  $('list').replaceChildren()
  for(let r of result){let b=action('',()=>detail(r),'item'),d=node('span',r.name),l=lines(r);if(r.photo)b.append(image(r.photo));d.append(node('b',l[0]),node('small',l[1]+' · '+l[2]),node('small',l[6]));b.append(d);$('list').append(b)}
  if(!result.length)$('list').append(node('div',rows.length?'No matches.':'New Worker ඔබලා විස්තර එකතු කරන්න.','empty'))
